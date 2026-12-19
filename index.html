@@ -83,7 +83,14 @@ section.blk{margin-top:26px}
 .meta{color:var(--mut);font-size:14px}
 .meta b{color:var(--ink)}
 .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--brs);color:var(--br)}
-.tag.nl{background:var(--mal);color:#fff}.tag.av{background:var(--soft);color:var(--ok);border:1px solid var(--line)}
+.tag.nl{background:var(--mal);color:#fff}.tag.inc{background:#e0662a;color:#fff}
+tr.inact td{opacity:.55}
+.auxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:16px 0 4px}
+.aux{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);display:grid;gap:2px}
+.aux[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.aux:focus-visible{outline:3px solid var(--br)}
+.aux b{font-size:15px}.aux span{font-size:13px;color:var(--mut)}.aux .n{font:800 26px/1 "Playfair Display",serif;color:#c98a1a}
+.falta{color:var(--ink)}.falta b{color:#c4501a}.tag.av{background:var(--soft);color:var(--ok);border:1px solid var(--line)}
 .sem{font-size:13px;font-weight:700}
 .sem.ok{color:var(--ok)}.sem.ojo{color:var(--ojo)}.sem.mal{color:var(--mal)}.sem.gris{color:var(--mut)}
 .fa{display:flex;gap:8px;flex-wrap:wrap;align-items:end;justify-content:flex-end}
@@ -95,7 +102,7 @@ section.blk{margin-top:26px}
 .prog i{height:100%}
 .ley{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
 .ley span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-inline-end:6px}
-.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 0 8px}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(190px,1fr);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 0 8px}
 .col{scroll-snap-align:start;background:var(--soft);border-radius:12px;padding:10px;border-top:4px solid var(--c)}
 .col h3{font:700 16px Manrope,sans-serif;display:flex;justify-content:space-between;margin:2px 2px 10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 10px 10px 12px;margin-bottom:8px;border-left:4px solid var(--ok);display:grid;gap:4px}
@@ -179,25 +186,32 @@ const addMes=(m,k)=>{const[y,mo]=m.split('-').map(Number);const d=new Date(y,mo-
 const diasEntre=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
-const ESTADOS=[['pendiente','Por recibir','#9a8f92'],['nollegaron','No llegaron','#c8202f'],['archivo','En archivo','#c98a1a'],['cargado','Cargado en sistema','#2f6fb3'],['presentado','Presentado','#1b7444']];
+const ESTADOS=[['pendiente','Por recibir','#9a8f92'],['nollegaron','No llegaron','#c8202f'],['incompleto','Incompleto','#e0662a'],['archivo','En archivo','#c98a1a'],['cargado','Cargado en sistema','#2f6fb3'],['presentado','Presentado','#1b7444']];
 const EN=Object.fromEntries(ESTADOS.map(e=>[e[0],e[1]]));
 const DEF={
  estudio:'Officia Jurídico & Contable',direccion:'Luque, Paraguay',horario:'entre las 8:00 y las 12:00',
  diasMin:2,diasRetiro:5,irpMes:3,tramo:10,
- retiradores:['Retirador 1','Retirador 2'],
- personas:['Jefe','Auxiliar 1','Auxiliar 2','Retirador 1','Retirador 2'],
+ jefes:['Jefe'],auxiliares:['Auxiliar 1','Auxiliar 2'],retiradores:['Retirador 1','Retirador 2'],
+ documentos:['Facturas de venta','Facturas de compra','Notas de crédito','Extractos bancarios'],
  feriados:['2026-01-01','2026-03-01','2026-04-02','2026-04-03','2026-05-01','2026-05-14','2026-05-15','2026-06-12','2026-08-15','2026-09-29','2026-12-08','2026-12-25','2027-01-01','2027-03-01','2027-03-25','2027-03-26','2027-05-01','2027-05-14','2027-05-15','2027-06-12','2027-08-15','2027-09-29','2027-12-08','2027-12-25'],
  plantillas:[
   {id:'retiro',nombre:'Aviso de retiro',dest:'fecha',texto:'Buenos días, {cliente}. Le saludamos de {estudio}. Le avisamos que el {fecha}, {horario}, pasaremos a retirar sus comprobantes de {obligacion} del período {periodo}. Por favor, tenga listas las facturas de compras y ventas. ¡Muchas gracias!'},
   {id:'trae',nombre:'Recordatorio: traer papeles',dest:'trae',texto:'Buenos días, {cliente}. Le recordamos que necesitamos sus comprobantes de {obligacion} del período {periodo} a más tardar el {limite}, para cargarlos a tiempo (vence el {vence}). Puede acercarlos a nuestra oficina. ¡Muchas gracias!'},
   {id:'faltan',nombre:'Faltan papeles',dest:'nl',texto:'Buenos días, {cliente}. Todavía no recibimos sus comprobantes de {obligacion} del período {periodo}, que vence el {vence}. ¿Podemos pasar a retirarlos el {fecha}, {horario}? Quedamos atentos.'},
+  {id:'incompleto',nombre:'Papeles incompletos',dest:'inc',texto:'Buenos días, {cliente}. Recibimos sus comprobantes de {obligacion} del período {periodo}, pero nos faltan: {faltan}. ¿Podemos pasar a retirarlos el {fecha}, {horario}? Recuerde que vence el {vence}. ¡Muchas gracias!'},
   {id:'presentado',nombre:'Declaración presentada',dest:'pres',texto:'Buenos días, {cliente}. Le informamos que ya presentamos su declaración de {obligacion} del período {periodo}. Cualquier consulta, estamos a su disposición. Saludos, {estudio}.'}
  ]
 };
 let cfg=structuredClone(DEF), FER=new Set(cfg.feriados);
 let db=null, clientes=[], tram=new Map(), IT=[], ITn=[], L={c:0,t:0,f:0};
-let mes='', view='', filtroR='', pend=false;
+let mes='', view='', filtroR=null, pend=false; // filtroR null = se toma de "Soy"
 let yo='';try{yo=localStorage.getItem('officia.yo')||''}catch{}
+let esJefe=false; // dueño o Editor de la app en Claude: puede borrar clientes y cambiar Ajustes
+let filtroA=null; // filtro por auxiliar en Flujo (null = todavía no elegido: se toma de "Soy")
+const personas=()=>[...new Set([...(cfg.jefes||[]),...(cfg.auxiliares||[]),...(cfg.retiradores||[])])];
+const esRet=()=>(cfg.retiradores||[]).includes(yo), esAux=()=>(cfg.auxiliares||[]).includes(yo);
+const lista=a=>{a=a.filter(Boolean);return a.length>1?a.slice(0,-1).join(', ')+' y '+a.at(-1):a[0]||''};
+const faltaTxt=it=>lista([...(it.faltan||[]),it.faltanOtro]);
 
 const habil=d=>{const w=d.getDay();return w>0&&w<6&&!FER.has(iso(d))};
 const sigHabil=s=>{const d=pd(s);while(!habil(d))d.setDate(d.getDate()+1);return iso(d)};
@@ -212,11 +226,11 @@ const normTel=t=>{const d=String(t||'').replace(/\D/g,'');if(!d)return'';if(d.st
 const wa=(n,m)=>`https://wa.me/${n}?text=${encodeURIComponent(m)}`;
 const addr=c=>[c.dir,c.zona,c.ciudad||'Luque','Paraguay'].filter(Boolean).join(', ');
 const mapa=c=>/^https:\/\//.test(c.maps||'')?c.maps:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr(c))}`;
-const abierto=it=>it.estado==='pendiente'||it.estado==='nollegaron';
+const abierto=it=>it.estado==='pendiente'||it.estado==='nollegaron'||it.estado==='incompleto';
 
 function items(mes){
  const out=[],mo=+mes.slice(5);
- for(const c of clientes){const t=term(c.ruc);if(t==null)continue;
+ for(const c of clientes){const t=term(c.ruc);if(t==null||c.activo===false)continue;
   const obl=Array.isArray(c.obl)&&c.obl.length?c.obl:['IVA'];
   for(const o of obl){
    if(o==='IRP'&&mo!==+cfg.irpMes)continue;
@@ -224,7 +238,7 @@ function items(mes){
    const per=o==='IVA'?addMes(mes,-1):String(+mes.slice(0,4)-1);
    const id=`${c.id}_${o}_${per}`,d=tram.get(id)||{};
    const vence=venceDe(mes,t),limite=movHabiles(vence,-(+cfg.diasMin||2));
-   out.push({id,c,t,o,per,vmes:mes,vence,limite,retiro:d.retiro||movHabiles(vence,-(+cfg.diasRetiro||5)),retirador:d.retirador??c.retirador??'',estado:d.estado||'pendiente',avisado:d.avisado||'',hist:d.hist||[],nota:d.nota||''});
+   out.push({id,c,t,o,per,vmes:mes,vence,limite,retiro:d.retiro||movHabiles(vence,-(+cfg.diasRetiro||5)),retirador:d.retirador??c.retirador??'',estado:d.estado||'pendiente',avisado:d.avisado||'',hist:d.hist||[],nota:d.nota||'',faltan:d.faltan||[],faltanOtro:d.faltanOtro||'',aux:c.auxiliar||''});
   }}
  return out;
 }
@@ -242,7 +256,7 @@ function sem(it){
  return['ok',`Vence en ${dv} d`];
 }
 function mensaje(txt,it,x){
- const r={cliente:it.c.nombre,estudio:cfg.estudio,fecha:fmtL(x.fecha),horario:x.horario||'',obligacion:it.o,periodo:perL(it),vence:fmtL(it.vence),limite:fmtL(it.limite)};
+ const r={cliente:it.c.nombre,estudio:cfg.estudio,fecha:fmtL(x.fecha),horario:x.horario||'',obligacion:it.o,periodo:perL(it),vence:fmtL(it.vence),limite:fmtL(it.limite),faltan:lista([...(it.faltan||[]),it.faltanOtro].map(s=>s&&s[0].toLowerCase()+s.slice(1)))||'algunos comprobantes'};
  return String(txt||'').replace(/\{(\w+)\}/g,(m,k)=>k in r?r[k]:m);
 }
 
@@ -250,7 +264,8 @@ function mensaje(txt,it,x){
 const colas={};
 function guardar(it,cambios,silencio){
  const prev=tram.get(it.id)||{};
- const doc={cid:it.c.id,nombre:it.c.nombre,obl:it.o,periodo:it.per,vmes:it.vmes,estado:it.estado,retiro:it.retiro,retirador:it.retirador,avisado:it.avisado,nota:it.nota,hist:[...(prev.hist||[])],...cambios};
+ const doc={cid:it.c.id,nombre:it.c.nombre,obl:it.o,periodo:it.per,vmes:it.vmes,estado:it.estado,retiro:it.retiro,retirador:it.retirador,avisado:it.avisado,nota:it.nota,faltan:it.faltan,faltanOtro:it.faltanOtro,hist:[...(prev.hist||[])],...cambios};
+ if(cambios.estado&&cambios.estado!=='incompleto'&&!('faltan' in cambios)){doc.faltan=[];doc.faltanOtro=''}
  if(cambios.estado&&cambios.estado!==it.estado)doc.hist=[...doc.hist,{e:cambios.estado,por:yo||'Sin nombre',t:Date.now()}].slice(-20);
  tram.set(it.id,doc);refresh();
  if(!db){toast('Sin conexión a la base: el cambio no se guardó');return}
@@ -276,8 +291,11 @@ function chk(){if(listo())setSt('Sincronizado','ok')}
 function err(e){console.error(e);setSt('Error de datos','mal')}
 
 /* ---------- header ---------- */
-function pintarYo(){const s=$('#yo'),ps=cfg.personas||[];s.innerHTML=`<option value="">Elegí…</option>`+ps.map(p=>`<option ${p===yo?'selected':''}>${esc(p)}</option>`).join('')}
-$('#yo').addEventListener('change',e=>{yo=e.target.value;try{localStorage.setItem('officia.yo',yo)}catch{}refresh()});
+function pintarYo(){const s=$('#yo'),ps=personas();if(yo&&!ps.includes(yo))ps.push(yo);s.innerHTML=`<option value="">Elegí…</option>`+ps.map(p=>`<option ${p===yo?'selected':''}>${esc(p)}</option>`).join('')}
+// Al elegir quién sos, la agenda y el flujo se abren con lo tuyo.
+function filtrosDeYo(){filtroR=null;filtroA=null}
+const fR=()=>filtroR??(esRet()?yo:''), fA=()=>filtroA??(esAux()?yo:'');
+$('#yo').addEventListener('change',e=>{yo=e.target.value;try{localStorage.setItem('officia.yo',yo)}catch{}filtrosDeYo();refresh()});
 
 /* ---------- vistas ---------- */
 const VISTAS=['agenda','flujo','avisos','clientes','ajustes'];
@@ -287,9 +305,9 @@ function go(){
  const m=$('#main');
  const band='<div class="band" id="band"></div>';
  if(v==='agenda')m.innerHTML=band+'<div id="vlist"></div>';
- if(v==='flujo')m.innerHTML=band+`<div class="tools"><label class="grow">Buscar<input id="fq" type="search" placeholder="Cliente o RUC"></label><label>Terminación RUC<select id="ft"><option value="">Todas</option>${[0,1,2,3,4,5,6,7,8,9].map(i=>`<option>${i}</option>`).join('')}</select></label><label>Obligación<select id="fo"><option value="">Todas</option><option>IVA</option><option>IRP</option></select></label></div><div id="vlist"></div>`;
+ if(v==='flujo')m.innerHTML=band+`<div class="tools"><label class="grow">Buscar<input id="fq" type="search" placeholder="Cliente o RUC"></label><label>Terminación RUC<select id="ft"><option value="">Todas</option>${[0,1,2,3,4,5,6,7,8,9].map(i=>`<option>${i}</option>`).join('')}</select></label><label>Obligación<select id="fo"><option value="">Todas</option><option>IVA</option><option>IRP</option></select></label><button class="btn" data-act="copiarT">Copiar para Excel</button></div><div id="vlist"></div>`;
  if(v==='avisos')m.innerHTML=band+avisosForm();
- if(v==='clientes')m.innerHTML=`<div class="tools"><label class="grow">Buscar<input id="cq" type="search" placeholder="Nombre, RUC, zona o teléfono"></label><button class="btn pri" data-act="nuevo">Nuevo cliente</button><button class="btn" data-act="importar">Importar desde Excel</button></div><div id="vlist"></div>`;
+ if(v==='clientes')m.innerHTML=`<div class="tools"><label class="grow">Buscar<input id="cq" type="search" placeholder="Nombre, RUC, zona o teléfono"></label><button class="btn pri" data-act="nuevo">Nuevo cliente</button><button class="btn" data-act="importar">Importar desde Excel</button><button class="btn" data-act="copiarC">Copiar para Excel</button></div><div id="vlist"></div>`;
  if(v==='ajustes')m.innerHTML='<div id="vaj"></div>';
  if(v==='avisos')initAvisos();
  if(v==='ajustes')pintarAjustes();
@@ -330,13 +348,17 @@ function sinDatos(){
 }
 function opsR(sel){const l=[...(cfg.retiradores||[])];if(sel&&!l.includes(sel))l.push(sel); // un nombre viejo sigue visible hasta reasignarlo
  return `<option value="">Sin asignar</option>`+l.map(r=>`<option ${r===sel?'selected':''}>${esc(r)}</option>`).join('')}
+function opsA(sel){const l=[...(cfg.auxiliares||[])];if(sel&&!l.includes(sel))l.push(sel);
+ return `<option value="">Sin asignar</option>`+l.map(r=>`<option ${r===sel?'selected':''}>${esc(r)}</option>`).join('')}
 function fila(it,modo){
  const[sc,sl]=sem(it),c=it.c;
  return `<article class="fila ${sc}" data-id="${esc(it.id)}">
- <div><div class="fn"><b>${esc(c.nombre)}</b><span class="tag">${esc(it.o)} · ${esc(perL(it))}</span><span class="sem ${sc}">${esc(sl)}</span>${it.estado==='nollegaron'?'<span class="tag nl">No estaban</span>':''}${it.avisado?`<span class="tag av" title="${esc(it.avisado)}">Avisado</span>`:''}</div>
+ <div><div class="fn"><b>${esc(c.nombre)}</b><span class="tag">${esc(it.o)} · ${esc(perL(it))}</span><span class="sem ${sc}">${esc(sl)}</span>${it.estado==='nollegaron'?'<span class="tag nl">No estaban</span>':''}${it.estado==='incompleto'?'<span class="tag inc">Incompleto</span>':''}${it.avisado?`<span class="tag av" title="${esc(it.avisado)}">Avisado</span>`:''}</div>
+ ${it.estado==='incompleto'?`<div class="meta falta">Faltan: <b>${esc(faltaTxt(it)||'sin detallar')}</b></div>`:''}
  <div class="meta">${esc([c.dir,c.zona,c.ciudad].filter(Boolean).join(' · ')||'Sin dirección')}${c.tel?' · '+esc(c.tel):''}</div>
  <div class="meta">Papeles hasta <b>${fmt(it.limite)}</b> · vence ${fmt(it.vence)} · RUC term. ${it.t}${it.retirador&&modo!=='trae'?' · '+esc(it.retirador):''}</div>${it.nota?`<div class="meta">Nota: ${esc(it.nota)}</div>`:''}</div>
- <div class="fa">${modo==='trae'?`<button class="btn pri" data-act="recibido">Recibido</button>`:`<button class="btn pri" data-act="recibido">Retirado</button><button class="btn" data-act="noestaban">No estaban</button>`}
+ <div class="fa">${modo==='trae'?`<button class="btn pri" data-act="recibido">${it.estado==='incompleto'?'Ya está completo':'Recibido'}</button>`:`<button class="btn pri" data-act="recibido">${it.estado==='incompleto'?'Ya está completo':'Retirado'}</button><button class="btn" data-act="noestaban">No estaban</button>`}
+ <button class="btn" data-act="incompleto">${it.estado==='incompleto'?'Qué falta':'Incompleto'}</button>
  <button class="btn" data-act="avisar">Avisar</button>
  ${modo!=='trae'?`<a class="btn" target="_blank" rel="noopener" href="${esc(mapa(c))}">Mapa</a><label class="mini">Retiro<input type="date" data-act="fecha" value="${esc(it.retiro)}"></label><label class="mini">Quién<select data-act="asignar">${opsR(it.retirador)}</select></label>`:''}</div></article>`;
 }
@@ -348,7 +370,7 @@ function rutas(list){
 }
 function vAgenda(){
  const s=sinDatos();if(s)return s;
- const h=hoy(),R=filtroR;
+ const h=hoy(),R=fR();
  // La agenda mira también el mes siguiente: los retiros para los vencimientos de principio de mes caen a fin del mes anterior.
  const tope=iso(new Date(pd(h).getTime()+21*864e5));
  const base=[...IT,...ITn.filter(it=>it.retiro<=tope||it.limite<=tope)];
@@ -357,14 +379,14 @@ function vAgenda(){
  const deHoy=ret.filter(it=>it.retiro<=h).sort(byZona);
  const prox=ret.filter(it=>it.retiro>h&&it.retiro<=tope).sort((a,b)=>a.retiro.localeCompare(b.retiro)||byZona(a,b));
  const trae=ab.filter(it=>it.c.modo==='trae').sort((a,b)=>a.limite.localeCompare(b.limite));
- const atr=IT.filter(it=>abierto(it)&&it.limite<h).length,nl=IT.filter(it=>it.estado==='nollegaron').length,pr=IT.filter(it=>it.estado==='presentado').length;
+ const atr=IT.filter(it=>abierto(it)&&it.limite<h).length,nl=IT.filter(it=>it.estado==='nollegaron'||it.estado==='incompleto').length,pr=IT.filter(it=>it.estado==='presentado').length;
  let grp='',last='';for(const it of prox){if(it.retiro!==last){last=it.retiro;grp+=`<div class="dia">${esc(fmtL(it.retiro))}</div>`}grp+=fila(it)}
  const nombresR=[...new Set([...(cfg.retiradores||[]),...base.map(it=>it.retirador).filter(Boolean)])];
  const chips=[['','Todos'],...nombresR.map(r=>[r,r]),['_','Sin asignar']].map(([v,t])=>`<button class="chip" data-act="filtroR" data-v="${esc(v)}" aria-pressed="${v===R}">${esc(t)}</button>`).join('');
  const ant=addMes(mes,-1),viejos=[...tram.values()].filter(d=>d.vmes===ant&&d.estado!=='presentado').length;
  const avisos=(yo?'':`<div class="banner">Elegí arriba quién sos (<b>Soy…</b>), así queda registrado quién hace cada cambio.</div>`)
   +(viejos?`<div class="banner"><b>${viejos}</b> trámite${viejos>1?'s':''} de ${esc(mesL(ant))} todavía sin presentar. <button class="btn" data-act="mes" data-k="-1">Ver ${esc(mesL(ant))}</button></div>`:'');
- return `${avisos}<div class="kpis"><div class="kpi br"><b>${deHoy.length}</b><span>retiros para hoy${R?' ('+esc(R==='_'?'sin asignar':R)+')':''}</span></div><div class="kpi ${atr?'mal':''}"><b>${atr}</b><span>con papeles atrasados</span></div><div class="kpi ${nl?'mal':''}"><b>${nl}</b><span>no llegaron</span></div><div class="kpi"><b>${pr}<small style="font-size:18px"> / ${IT.length}</small></b><span>presentados</span></div></div>
+ return `${avisos}<div class="kpis"><div class="kpi br"><b>${deHoy.length}</b><span>retiros para hoy${R?' ('+esc(R==='_'?'sin asignar':R)+')':''}</span></div><div class="kpi ${atr?'mal':''}"><b>${atr}</b><span>con papeles atrasados</span></div><div class="kpi ${nl?'mal':''}"><b>${nl}</b><span>no llegaron o incompletos</span></div><div class="kpi"><b>${pr}<small style="font-size:18px"> / ${IT.length}</small></b><span>presentados</span></div></div>
  <div class="chips" role="group" aria-label="Filtrar por retirador">${chips}</div>
  <section class="blk"><div class="bh"><h2>Recorrido de hoy</h2><span class="n">${esc(fmtL(h))} · ${deHoy.length} paradas, por zona</span><div class="r">${rutas(deHoy)}</div></div>
  ${deHoy.map(it=>fila(it)).join('')||'<div class="vacio">No hay retiros pendientes para hoy.</div>'}</section>
@@ -376,35 +398,65 @@ function vAgenda(){
 function vFlujo(){
  const s=sinDatos();if(s)return s;
  const q=($('#fq')?.value||'').toLowerCase(),ft=$('#ft')?.value??'',fo=$('#fo')?.value||'';
- const L2=IT.filter(it=>(!q||(it.c.nombre+' '+it.c.ruc).toLowerCase().includes(q))&&(ft===''||it.t===+ft)&&(!fo||it.o===fo));
+ const A=fA();
+ // Resumen por auxiliar: "por cargar" = papeles en archivo esperando que los carguen.
+ const auxN=[...new Set([...(cfg.auxiliares||[]),...IT.map(i=>i.aux).filter(Boolean)])];
+ const resumen=(nom,its)=>`<b>${esc(nom)}</b><span class="n">${its.filter(i=>i.estado==='archivo').length}</span><span>por cargar · ${its.filter(i=>i.estado==='incompleto').length} incompletos · ${its.filter(i=>i.estado==='presentado').length}/${its.length} presentados</span>`;
+ const tiles=[...auxN.map(a=>[a,IT.filter(i=>i.aux===a)]),['_',IT.filter(i=>!i.aux)]].filter(([a,its])=>a!=='_'||its.length)
+  .map(([a,its])=>`<button class="aux" data-act="filtroA" data-v="${esc(a)}" aria-pressed="${A===a}">${resumen(a==='_'?'Sin auxiliar':a,its)}</button>`).join('');
+ const L2=IT.filter(it=>(!q||(it.c.nombre+' '+it.c.ruc).toLowerCase().includes(q))&&(ft===''||it.t===+ft)&&(!fo||it.o===fo)&&(!A||(A==='_'?!it.aux:it.aux===A)));
  const n=L2.length||1;
  const prog=ESTADOS.map(([k,,c])=>`<i style="width:${L2.filter(i=>i.estado===k).length/n*100}%;background:${c}"></i>`).join('');
  const ley=ESTADOS.map(([k,t,c])=>`<span style="--c:${c}">${esc(t)}: ${L2.filter(i=>i.estado===k).length}</span>`).join('');
  const cols=ESTADOS.map(([k,t,c])=>{const its=L2.filter(i=>i.estado===k).sort((a,b)=>a.vence.localeCompare(b.vence)||String(a.c.nombre).localeCompare(b.c.nombre));
-  return `<div class="col" style="--c:${c}"><h3>${esc(t)}<span>${its.length}</span></h3>${its.map(it=>{const[sc,sl]=sem(it);return `<div class="card ${sc}" data-id="${esc(it.id)}"><button class="cn" data-act="detalle">${esc(it.c.nombre)}</button><div class="meta">${esc(it.o)} · ${esc(perL(it))} · term. ${it.t}${it.c.modo==='trae'?' · trae':''}</div><div class="meta"><span class="sem ${sc}">${esc(sl)}</span> · vence ${fmt(it.vence)}</div><select data-act="estado" aria-label="Estado de ${esc(it.c.nombre)}">${ESTADOS.map(([k2,t2])=>`<option value="${k2}" ${k2===k?'selected':''}>${esc(t2)}</option>`).join('')}</select></div>`}).join('')}</div>`}).join('');
- return `<div class="prog">${prog}</div><div class="ley">${ley}</div><div class="board">${cols}</div>`;
+  return `<div class="col" style="--c:${c}"><h3>${esc(t)}<span>${its.length}</span></h3>${its.map(it=>{const[sc,sl]=sem(it);return `<div class="card ${sc}" data-id="${esc(it.id)}"><button class="cn" data-act="detalle">${esc(it.c.nombre)}</button><div class="meta">${esc(it.o)} · ${esc(perL(it))} · term. ${it.t}${it.c.modo==='trae'?' · trae':''}${it.aux?' · '+esc(it.aux):''}</div>${it.estado==='incompleto'?`<div class="meta falta">Faltan: <b>${esc(faltaTxt(it)||'sin detallar')}</b></div>`:''}<div class="meta"><span class="sem ${sc}">${esc(sl)}</span> · vence ${fmt(it.vence)}</div><select data-act="estado" aria-label="Estado de ${esc(it.c.nombre)}">${ESTADOS.map(([k2,t2])=>`<option value="${k2}" ${k2===k?'selected':''}>${esc(t2)}</option>`).join('')}</select></div>`}).join('')}</div>`}).join('');
+ const ver=A?`<p class="meta">Mostrando ${A==='_'?'clientes sin auxiliar':'los clientes de '+esc(A)} · <button class="chip" data-act="filtroA" data-v="">Ver todos</button></p>`:'';
+ return `<div class="auxs" role="group" aria-label="Filtrar por auxiliar">${tiles}</div>${ver}<div class="prog">${prog}</div><div class="ley">${ley}</div><div class="board">${cols}</div>`;
 }
 function detalle(it){
  const c=it.c,[sc,sl]=sem(it);
  dlgOpen(`<h2>${esc(c.nombre)}</h2>
  <p class="meta">RUC ${esc(c.ruc)} · ${esc(it.o)} ${esc(perL(it))} · <span class="sem ${sc}">${esc(sl)}</span><br>Papeles hasta ${esc(fmtL(it.limite))} · vence ${esc(fmtL(it.vence))}<br>${esc(c.modo==='trae'?'Trae los papeles al estudio':'Se retira'+(it.retirador?' · '+it.retirador:''))}${c.tel?' · Tel. '+esc(c.tel):''}</p>
+ ${it.estado==='incompleto'?`<p class="meta falta">Faltan: <b>${esc(faltaTxt(it)||'sin detallar')}</b> <button class="btn" id="dFal">Cambiar qué falta</button></p>`:''}
  <label>Estado<select id="dEst">${ESTADOS.map(([k,t])=>`<option value="${k}" ${k===it.estado?'selected':''}>${esc(t)}</option>`).join('')}</select></label>
  <label>Nota interna<textarea id="dNota" rows="3" placeholder="Ej.: faltan facturas de compra de octubre">${esc(it.nota)}</textarea></label>
  <div class="acts"><button class="btn pri" id="dOk">Guardar</button><button class="btn" id="dAv">Avisar por WhatsApp</button><button class="btn" data-close>Cerrar</button></div>
  <h3 style="font-size:18px;margin-top:6px">Historial</h3>
  <ul class="hist">${[...it.hist].reverse().map(h=>`<li><b>${esc(EN[h.e]||h.e)}</b> · ${esc(h.por)} · ${esc(new Date(h.t).toLocaleString('es-PY',{dateStyle:'short',timeStyle:'short'}))}</li>`).join('')||'<li>Sin movimientos todavía.</li>'}</ul>`);
- $('#dOk').onclick=()=>{const e=$('#dEst').value,n=$('#dNota').value.trim(),ch={};if(e!==it.estado)ch.estado=e;if(n!==it.nota)ch.nota=n;if(Object.keys(ch).length)guardar(it,ch);dlg.close()};
+ $('#dOk').onclick=()=>{const e=$('#dEst').value,n=$('#dNota').value.trim(),ch={};if(e!==it.estado&&e!=='incompleto')ch.estado=e;if(n!==it.nota)ch.nota=n;if(Object.keys(ch).length)guardar(it,ch);dlg.close();
+  if(e==='incompleto'&&it.estado!=='incompleto'){const x=buscarIt(it.id);if(x)marcarIncompleto(x)}};
+ if($('#dFal'))$('#dFal').onclick=()=>marcarIncompleto(it);
  $('#dAv').onclick=()=>abrirAviso(it);
+}
+
+/* ---------- papeles incompletos ---------- */
+function marcarIncompleto(it){
+ const docs=[...new Set([...(cfg.documentos||[]),...it.faltan])],trae=it.c.modo==='trae';
+ dlgOpen(`<h2>¿Qué falta de ${esc(it.c.nombre)}?</h2>
+ <p class="meta">${esc(it.o)} ${esc(perL(it))} · vence ${esc(fmtL(it.vence))}</p>
+ <div class="ck" style="display:grid;gap:10px">${docs.map((d,i)=>`<label><input type="checkbox" data-doc="${i}" ${it.faltan.includes(d)?'checked':''}>${esc(d)}</label>`).join('')}</div>
+ <label>Otro (opcional)<input id="iOtro" value="${esc(it.faltanOtro)}" placeholder="Ej.: factura de la luz de octubre"></label>
+ ${trae?'':`<label>Volver a pasar el<input type="date" id="iFe" value="${esc(it.estado==='incompleto'&&it.retiro>=hoy()?it.retiro:movHabiles(hoy(),1))}"></label>`}
+ <p class="err" id="iErr"></p>
+ <div class="acts"><button class="btn pri" id="iAv">Guardar y avisar por WhatsApp</button><button class="btn" id="iOk">Solo guardar</button><button class="btn" data-close>Cancelar</button></div>`);
+ const ok=avisar=>{
+  const faltan=$$('[data-doc]').filter(c=>c.checked).map(c=>docs[+c.dataset.doc]),otro=$('#iOtro').value.trim();
+  if(!faltan.length&&!otro)return $('#iErr').textContent='Marcá qué falta o escribilo en "Otro".';
+  const ch={estado:'incompleto',faltan,faltanOtro:otro};if(!trae&&$('#iFe').value)ch.retiro=$('#iFe').value;
+  guardar(it,ch);dlg.close();
+  if(avisar){const n=buscarIt(it.id);if(n)abrirAviso(n)}else toast(`${it.c.nombre}: incompleto, faltan ${lista([...faltan,otro])}`);
+ };
+ $('#iOk').onclick=()=>ok(false);$('#iAv').onclick=()=>ok(true);
 }
 
 /* ---------- avisos ---------- */
 function avisosForm(){
  return `<div class="avg"><form id="avf"><h2 style="font-size:24px">Mensaje</h2>
  <label>Plantilla<select id="ap"></select></label>
- <label>Enviar a<select id="ad"><option value="fecha">Retiros para la fecha (incluye atrasados)</option><option value="pend">Todos los que faltan retirar</option><option value="trae">Los que traen papeles y aún no trajeron</option><option value="nl">Los que no tenían los papeles</option><option value="pres">Presentados este mes</option></select></label>
+ <label>Enviar a<select id="ad"><option value="fecha">Retiros para la fecha (incluye atrasados)</option><option value="pend">Todos los que faltan retirar</option><option value="trae">Los que traen papeles y aún no trajeron</option><option value="nl">Los que no tenían los papeles</option><option value="inc">Los que entregaron incompleto</option><option value="pres">Presentados este mes</option></select></label>
  <div class="g2"><label>Fecha<input type="date" id="af"></label><label>Horario<input id="ah"></label></div>
  <label>Texto<textarea id="at" rows="8"></textarea></label>
- <p class="ph">Se completan solos: <code>{cliente}</code> <code>{fecha}</code> <code>{horario}</code> <code>{obligacion}</code> <code>{periodo}</code> <code>{vence}</code> <code>{limite}</code> <code>{estudio}</code></p>
+ <p class="ph">Se completan solos: <code>{cliente}</code> <code>{fecha}</code> <code>{horario}</code> <code>{obligacion}</code> <code>{periodo}</code> <code>{vence}</code> <code>{limite}</code> <code>{faltan}</code> <code>{estudio}</code></p>
  </form><div><div class="bh"><h2>Destinatarios</h2><span class="n" id="adn"></span></div><div id="vlist"></div></div></div>`;
 }
 function initAvisos(){
@@ -421,6 +473,7 @@ function destinatarios(){
  if(d==='pend')return IT.filter(it=>abierto(it)&&it.c.modo!=='trae');
  if(d==='trae')return IT.filter(it=>abierto(it)&&it.c.modo==='trae');
  if(d==='nl')return IT.filter(it=>it.estado==='nollegaron');
+ if(d==='inc')return IT.filter(it=>it.estado==='incompleto');
  return IT.filter(it=>it.estado==='presentado');
 }
 function vAvisos(){
@@ -432,7 +485,7 @@ function vAvisos(){
   <div class="acts">${n?`<a class="btn wa" target="_blank" rel="noopener" data-act="wa" data-p="${esc(pn)}" href="${esc(wa(n,m))}">Enviar por WhatsApp</a>`:''}<button class="btn" data-act="copiar">Copiar texto</button></div></div>`}).join('')||'<div class="vacio">No hay clientes para este grupo.</div>';
 }
 function abrirAviso(it){
- const pl=cfg.plantillas||[],sug=it.estado==='presentado'?'presentado':it.estado==='nollegaron'?'faltan':it.c.modo==='trae'?'trae':'retiro';
+ const pl=cfg.plantillas||[],sug=it.estado==='presentado'?'presentado':it.estado==='incompleto'?'incompleto':it.estado==='nollegaron'?'faltan':it.c.modo==='trae'?'trae':'retiro';
  const n=normTel(it.c.tel);
  dlgOpen(`<h2>Avisar a ${esc(it.c.nombre)}</h2>
  <label>Plantilla<select id="dp">${pl.map(p=>`<option value="${esc(p.id)}" ${p.id===sug?'selected':''}>${esc(p.nombre)}</option>`).join('')}</select></label>
@@ -449,16 +502,31 @@ function abrirAviso(it){
 }
 async function copiar(t){try{await navigator.clipboard.writeText(t);toast('Texto copiado')}catch{toast('No se pudo copiar: seleccioná el texto y copialo a mano')}}
 
+/* ---------- exportar para Excel ---------- */
+// Las descargas están bloqueadas dentro de Claude: se copia como tabla y se pega en Excel.
+const tsv=filas=>filas.map(f=>f.map(v=>String(v??'').replace(/[\t\r\n]+/g,' ')).join('\t')).join('\n');
+const COLS_C=['Nombre','RUC','Teléfono','Dirección','Ciudad','Zona','Modalidad','Obligaciones','Retirador','Auxiliar'];
+const filaC=c=>[c.nombre,c.ruc,c.tel,c.dir,c.ciudad,c.zona,c.modo==='trae'?'trae':'retiro',(c.obl||['IVA']).join(', '),c.retirador,c.auxiliar];
+async function exportar(titulo,texto,n){
+ try{await navigator.clipboard.writeText(texto);toast(`${n} filas copiadas: abrí Excel y pegá (Ctrl+V)`)}
+ catch{dlgOpen(`<h2>${esc(titulo)}</h2><p class="meta">Seleccioná todo el texto (Ctrl+A), copialo (Ctrl+C) y pegalo en Excel.</p><textarea id="exT" rows="12" readonly></textarea><div class="acts"><button class="btn" data-close>Cerrar</button></div>`);$('#exT').value=texto;$('#exT').select()}
+}
+function exportarClientes(){exportar('Clientes',tsv([[...COLS_C,'Activo','Notas'],...clientes.map(c=>[...filaC(c),c.activo===false?'no':'sí',c.notas])]),clientes.length)}
+function exportarTramites(){
+ const L2=[...IT].sort((a,b)=>a.vence.localeCompare(b.vence)||String(a.c.nombre).localeCompare(b.c.nombre));
+ exportar('Trámites de '+mesL(mes),tsv([['Cliente','RUC','Obligación','Período','Vence','Papeles hasta','Retiro','Retirador','Auxiliar','Estado','Faltan','Avisado','Nota'],...L2.map(it=>[it.c.nombre,it.c.ruc,it.o,perL(it),it.vence,it.limite,it.c.modo==='trae'?'trae':it.retiro,it.retirador,it.aux,EN[it.estado],faltaTxt(it),it.avisado,it.nota])]),L2.length);
+}
+
 /* ---------- clientes ---------- */
 function vClientes(){
  if(!db&&L.f)return sinDatos();if(!L.c)return '<p class="muestra">Cargando clientes…</p>';
  const q=($('#cq')?.value||'').toLowerCase();
- const L2=clientes.filter(c=>!q||[c.nombre,c.ruc,c.zona,c.tel,c.dir].join(' ').toLowerCase().includes(q));
- const mal=clientes.filter(c=>term(c.ruc)==null).length;
+ const L2=clientes.filter(c=>!q||[c.nombre,c.ruc,c.zona,c.tel,c.dir,c.auxiliar,c.retirador].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.activo===false)-(b.activo===false));
+ const mal=clientes.filter(c=>term(c.ruc)==null).length,inact=clientes.filter(c=>c.activo===false).length;
  if(!clientes.length)return `<div class="vacio"><b>Todavía no hay clientes.</b><br>Agregá el primero o pegá la lista desde Excel.<br><button class="btn pri" data-act="nuevo">Nuevo cliente</button><button class="btn" data-act="importar">Importar desde Excel</button></div>`;
- return `<p class="meta">${clientes.length} clientes · ${clientes.filter(c=>c.modo==='trae').length} traen sus papeles · ${clientes.filter(c=>(c.obl||[]).includes('IRP')).length} con IRP${mal?` · <span class="err">${mal} sin RUC válido (no aparecen en la agenda)</span>`:''}</p>
- <table class="stack"><thead><tr><th>Cliente</th><th>RUC</th><th>Teléfono</th><th>Dirección</th><th>Modalidad</th><th>Obligaciones</th><th>Retirador</th><th></th></tr></thead><tbody>
- ${L2.map(c=>`<tr data-cid="${esc(c.id)}"><td><b>${esc(c.nombre)}</b></td><td>${esc(c.ruc)}${term(c.ruc)==null?' <span class="err">revisar</span>':` <span class="meta">(term. ${term(c.ruc)})</span>`}</td><td>${esc(c.tel)}</td><td>${esc([c.dir,c.zona,c.ciudad].filter(Boolean).join(' · '))}</td><td>${c.modo==='trae'?'Trae al estudio':'Se retira'}</td><td>${esc((c.obl||['IVA']).join(', '))}</td><td>${esc(c.retirador||'')}</td><td><button class="btn" data-act="editar">Editar</button></td></tr>`).join('')}</tbody></table>`;
+ return `<p class="meta">${clientes.length-inact} clientes activos${inact?` · ${inact} inactivos`:''} · ${clientes.filter(c=>c.modo==='trae').length} traen sus papeles · ${clientes.filter(c=>(c.obl||[]).includes('IRP')).length} con IRP${mal?` · <span class="err">${mal} sin RUC válido (no aparecen en la agenda)</span>`:''}</p>
+ <table class="stack"><thead><tr><th>Cliente</th><th>RUC</th><th>Teléfono</th><th>Dirección</th><th>Modalidad</th><th>Obligaciones</th><th>Retirador</th><th>Auxiliar</th><th></th></tr></thead><tbody>
+ ${L2.map(c=>`<tr data-cid="${esc(c.id)}" ${c.activo===false?'class="inact"':''}><td><b>${esc(c.nombre)}</b>${c.activo===false?' <span class="tag">Inactivo</span>':''}</td><td>${esc(c.ruc)}${term(c.ruc)==null?' <span class="err">revisar</span>':` <span class="meta">(term. ${term(c.ruc)})</span>`}</td><td>${esc(c.tel)}</td><td>${esc([c.dir,c.zona,c.ciudad].filter(Boolean).join(' · '))}</td><td>${c.modo==='trae'?'Trae al estudio':'Se retira'}</td><td>${esc((c.obl||['IVA']).join(', '))}</td><td>${esc(c.retirador||'')}</td><td>${esc(c.auxiliar||'')}</td><td><button class="btn" data-act="editar">Editar</button></td></tr>`).join('')}</tbody></table>`;
 }
 function formCliente(c){
  c=c||{modo:'retiro',obl:['IVA'],ciudad:'Luque'};
@@ -467,18 +535,21 @@ function formCliente(c){
  <div class="g2"><label>RUC (con o sin dígito verificador)<input id="cf-r" value="${esc(c.ruc)}" inputmode="numeric" placeholder="80012345-6"></label><label>Teléfono / WhatsApp<input id="cf-t" value="${esc(c.tel)}" inputmode="tel" placeholder="0981 123 456"></label></div>
  <p class="meta" id="cf-v"></p>
  <label>Dirección<input id="cf-d" value="${esc(c.dir)}" placeholder="Calle y número, referencia"></label>
- <div class="g3"><label>Ciudad<input id="cf-c" value="${esc(c.ciudad)}"></label><label>Zona o barrio<input id="cf-z" value="${esc(c.zona)}" placeholder="Centro, Mora Cué…"></label><label>Retirador<select id="cf-re">${opsR(c.retirador)}</select></label></div>
+ <div class="g2"><label>Ciudad<input id="cf-c" value="${esc(c.ciudad)}"></label><label>Zona o barrio<input id="cf-z" value="${esc(c.zona)}" placeholder="Centro, Mora Cué…"></label></div>
+ <div class="g2"><label>Retirador<select id="cf-re">${opsR(c.retirador)}</select></label><label>Auxiliar que carga sus facturas<select id="cf-au">${opsA(c.auxiliar)}</select></label></div>
  <label>Link de ubicación de Google Maps (opcional)<input id="cf-m" value="${esc(c.maps)}" placeholder="https://maps.app.goo.gl/…"></label>
  <div class="g2"><label>Modalidad<select id="cf-mo"><option value="retiro" ${c.modo!=='trae'?'selected':''}>Pasamos a retirar</option><option value="trae" ${c.modo==='trae'?'selected':''}>Trae al estudio</option></select></label>
  <div><span class="meta" style="font-weight:600">Obligaciones</span><div class="ck"><label><input type="checkbox" id="cf-iva" ${(c.obl||[]).includes('IVA')?'checked':''}>IVA mensual</label><label><input type="checkbox" id="cf-irp" ${(c.obl||[]).includes('IRP')?'checked':''}>IRP anual</label></div></div></div>
  <label>Notas<textarea id="cf-no" rows="2">${esc(c.notas)}</textarea></label>
+ <div class="ck"><label><input type="checkbox" id="cf-ac" ${c.activo===false?'':'checked'}>Cliente activo (si no, no aparece en la agenda ni en el flujo)</label></div>
  <p class="err" id="cf-e"></p>
- <div class="acts"><button class="btn pri" id="cf-ok">Guardar</button><button class="btn" data-close>Cancelar</button>${c.id?'<button class="btn" id="cf-del" style="margin-inline-start:auto">Eliminar</button>':''}</div>`);
+ <div class="acts"><button class="btn pri" id="cf-ok">Guardar</button><button class="btn" data-close>Cancelar</button>${c.id&&esJefe?'<button class="btn" id="cf-del" style="margin-inline-start:auto">Eliminar</button>':''}</div>
+ ${c.id&&!esJefe?'<p class="meta">Solo el jefe puede eliminar clientes. Si el cliente se fue, destildá "Cliente activo".</p>':''}`);
  const ver=()=>{const t=term($('#cf-r').value);$('#cf-v').textContent=t==null?'':`Terminación ${t}: el IVA vence el día ${7+2*t} de cada mes (o el siguiente día hábil).`};
  $('#cf-r').oninput=ver;ver();
  $('#cf-ok').onclick=async()=>{
   const obl=[$('#cf-iva').checked&&'IVA',$('#cf-irp').checked&&'IRP'].filter(Boolean);
-  const d={nombre:$('#cf-n').value.trim(),ruc:$('#cf-r').value.trim(),tel:$('#cf-t').value.trim(),dir:$('#cf-d').value.trim(),ciudad:$('#cf-c').value.trim(),zona:$('#cf-z').value.trim(),retirador:$('#cf-re').value,maps:$('#cf-m').value.trim(),modo:$('#cf-mo').value,obl,notas:$('#cf-no').value.trim()};
+  const d={nombre:$('#cf-n').value.trim(),ruc:$('#cf-r').value.trim(),tel:$('#cf-t').value.trim(),dir:$('#cf-d').value.trim(),ciudad:$('#cf-c').value.trim(),zona:$('#cf-z').value.trim(),retirador:$('#cf-re').value,auxiliar:$('#cf-au').value,maps:$('#cf-m').value.trim(),modo:$('#cf-mo').value,obl,notas:$('#cf-no').value.trim(),activo:$('#cf-ac').checked};
   if(!d.nombre)return $('#cf-e').textContent='Falta el nombre.';
   if(term(d.ruc)==null)return $('#cf-e').textContent='El RUC no es válido.';
   if(d.maps&&!/^https:\/\//.test(d.maps))return $('#cf-e').textContent='El link de ubicación tiene que empezar con https://';
@@ -486,7 +557,7 @@ function formCliente(c){
   if(!db)return $('#cf-e').textContent='Sin conexión con la base de datos.';
   try{$('#cf-ok').disabled=true;const ref=c.id?db.doc('clientes/'+c.id):db.collection('clientes').doc();await ref.set(d);dlg.close();toast('Cliente guardado')}catch(e){$('#cf-e').textContent='No se pudo guardar ('+(e?.code||'error')+').';$('#cf-ok').disabled=false}
  };
- if(c.id)$('#cf-del').onclick=async e=>{const b=e.currentTarget;if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='¿Seguro? Tocá de nuevo';return}
+ if(c.id&&esJefe)$('#cf-del').onclick=async e=>{const b=e.currentTarget;if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='¿Seguro? Tocá de nuevo';return}
   try{await db.doc('clientes/'+c.id).delete();dlg.close();toast('Cliente eliminado')}catch(er){$('#cf-e').textContent='No se pudo eliminar.'}};
 }
 function parseImport(t){
@@ -494,11 +565,11 @@ function parseImport(t){
  if(rows[0]&&/nombre|ruc/i.test(rows[0].join(' ')))rows.shift();
  // Las celdas vacías quedan vacías: al actualizar un cliente existente no pisan lo que ya tenía.
  return rows.map(r=>{const mo=(r[6]||'').toLowerCase(),ob=(r[7]||'').toUpperCase(),obl=['IVA','IRP'].filter(o=>ob.includes(o));
-  return{nombre:r[0]||'',ruc:r[1]||'',tel:r[2]||'',dir:r[3]||'',ciudad:r[4]||'',zona:r[5]||'',modo:mo?(/trae|estudio|ofic/.test(mo)?'trae':'retiro'):'',obl,retirador:r[8]||''}}).filter(r=>r.nombre);
+  return{nombre:r[0]||'',ruc:r[1]||'',tel:r[2]||'',dir:r[3]||'',ciudad:r[4]||'',zona:r[5]||'',modo:mo?(/trae|estudio|ofic/.test(mo)?'trae':'retiro'):'',obl,retirador:r[8]||'',auxiliar:r[9]||''}}).filter(r=>r.nombre);
 }
 function formImport(){
  dlgOpen(`<h2>Importar desde Excel</h2>
- <p class="meta">Copiá las filas del Excel y pegalas acá. Columnas, en este orden:<br><b>Nombre · RUC · Teléfono · Dirección · Ciudad · Zona · Modalidad (retiro o trae) · Obligaciones (IVA, IRP) · Retirador</b><br>Solo nombre y RUC son obligatorios. Si el RUC ya existe, se actualiza ese cliente.</p>
+ <p class="meta">Copiá las filas del Excel y pegalas acá. Columnas, en este orden:<br><b>Nombre · RUC · Teléfono · Dirección · Ciudad · Zona · Modalidad (retiro o trae) · Obligaciones (IVA, IRP) · Retirador · Auxiliar</b><br>Solo nombre y RUC son obligatorios. Si el RUC ya existe, se actualiza ese cliente. Es el mismo orden que sale con "Copiar para Excel".</p>
  <label>Filas pegadas<textarea id="imt" rows="8" placeholder="Comercial Ejemplo S.A.	80012345-6	0981123456	Av. Ejemplo 123	Luque	Centro	retiro	IVA"></textarea></label>
  <p class="meta" id="imv"></p><p class="err" id="ime"></p>
  <div class="acts"><button class="btn pri" id="imok" disabled>Importar</button><button class="btn" data-close>Cerrar</button></div>`);
@@ -512,7 +583,7 @@ function formImport(){
   for(const r of ok2){i++;b.textContent=`Importando ${i} de ${ok2.length}…`;
    const base=r.ruc.split('-')[0].replace(/\D/g,''),ex=clientes.find(c=>String(c.ruc||'').split('-')[0].replace(/\D/g,'')===base);
    const lleno=Object.fromEntries(Object.entries(r).filter(([,v])=>Array.isArray(v)?v.length:v));
-   const nuevo={nombre:r.nombre,ruc:r.ruc,tel:'',dir:'',ciudad:'Luque',zona:'',modo:'retiro',obl:['IVA'],retirador:'',maps:'',notas:'',...lleno};
+   const nuevo={nombre:r.nombre,ruc:r.ruc,tel:'',dir:'',ciudad:'Luque',zona:'',modo:'retiro',obl:['IVA'],retirador:'',auxiliar:'',maps:'',notas:'',activo:true,...lleno};
    try{await (ex?db.doc('clientes/'+ex.id).set((({id,...x})=>({...x,...lleno}))(ex)):db.collection('clientes').doc().set(nuevo));ok++}catch(e){$('#ime').textContent='Error en '+r.nombre+': '+(e?.code||'error')}
    await sleep(120)}
   b.textContent=`Listo: ${ok} importados`;toast(`${ok} clientes importados`);
@@ -528,17 +599,22 @@ function pintarAjustes(){
  <p class="meta">Google Maps no reordena las paradas: las recorre en el orden en que aparecen (por zona). En la app de Google Maps una ruta admite hasta 10 paradas; en el navegador del celular, solo 4.</p></fieldset>
  <fieldset><legend>Plazos</legend><div class="g3"><label>Papeles en el estudio (días hábiles antes del vencimiento)<input id="aj-m" type="number" min="1" max="15" value="${esc(cfg.diasMin)}"></label><label>Retiro sugerido (días hábiles antes del vencimiento)<input id="aj-r" type="number" min="1" max="20" value="${esc(cfg.diasRetiro)}"></label><label>Mes de vencimiento del IRP<select id="aj-i">${MESES.map((m,i)=>`<option value="${i+1}" ${i+1===+cfg.irpMes?'selected':''}>${m}</option>`).join('')}</select></label></div>
  <p class="meta">El vencimiento sale del calendario perpetuo de la DNIT: terminación 0 → día 7, 1 → 9 … 9 → 25. Si cae sábado, domingo o feriado, pasa al siguiente día hábil. El IRP del año anterior se liquida en marzo, con el mismo día por terminación (calendario perpetuo vigente según la DNIT).</p></fieldset>
- <fieldset><legend>Personas</legend><div class="g2"><label>Retiradores (uno por línea)<textarea id="aj-rt" rows="3">${esc((cfg.retiradores||[]).join('\n'))}</textarea></label><label>Todos los que usan la app (uno por línea)<textarea id="aj-p" rows="3">${esc((cfg.personas||[]).join('\n'))}</textarea></label></div><p class="meta">Si cambiás el nombre de un retirador, los clientes que tenían el nombre viejo lo conservan hasta que los reasignes desde Clientes o la Agenda.</p></fieldset>
+ <fieldset><legend>Personas</legend><div class="g3"><label>Jefes (uno por línea)<textarea id="aj-j" rows="3">${esc((cfg.jefes||[]).join('\n'))}</textarea></label><label>Auxiliares (uno por línea)<textarea id="aj-au" rows="3">${esc((cfg.auxiliares||[]).join('\n'))}</textarea></label><label>Retiradores (uno por línea)<textarea id="aj-rt" rows="3">${esc((cfg.retiradores||[]).join('\n'))}</textarea></label></div><p class="meta">Estos nombres aparecen en "Soy…". Un retirador ve su recorrido al abrir la Agenda y un auxiliar ve sus clientes en Flujo. Si cambiás un nombre, los clientes que tenían el viejo lo conservan hasta que los reasignes.</p></fieldset>
+ <fieldset><legend>Papeles que se piden</legend><label>Uno por línea: son las opciones al marcar "Incompleto"<textarea id="aj-doc" rows="4">${esc((cfg.documentos||[]).join('\n'))}</textarea></label></fieldset>
  <fieldset><legend>Feriados</legend><label>Una fecha por línea (AAAA-MM-DD)<textarea id="aj-f" rows="5">${esc((cfg.feriados||[]).join('\n'))}</textarea></label><p class="meta">Cargados los feriados nacionales de 2026 y 2027. Si el Gobierno traslada alguno (pasa seguido con el 1 de marzo, 12 de junio y 29 de septiembre), corregí la fecha acá.</p></fieldset>
- <fieldset><legend>Plantillas de WhatsApp</legend><p class="ph">Se completan solos: <code>{cliente}</code> <code>{fecha}</code> <code>{horario}</code> <code>{obligacion}</code> <code>{periodo}</code> <code>{vence}</code> <code>{limite}</code> <code>{estudio}</code></p><div id="aj-pl" style="display:grid;gap:10px"></div><button class="btn" type="button" id="aj-add">Agregar plantilla</button></fieldset>
+ <fieldset><legend>Plantillas de WhatsApp</legend><p class="ph">Se completan solos: <code>{cliente}</code> <code>{fecha}</code> <code>{horario}</code> <code>{obligacion}</code> <code>{periodo}</code> <code>{vence}</code> <code>{limite}</code> <code>{faltan}</code> <code>{estudio}</code></p><div id="aj-pl" style="display:grid;gap:10px"></div><button class="btn" type="button" id="aj-add">Agregar plantilla</button></fieldset>
  <div class="acts"><button class="btn pri" id="aj-ok">Guardar ajustes</button><span class="meta" id="aj-msg"></span></div></div>`;
  pintarPl();
+ if(!esJefe){ // solo el jefe (dueño o Editor de la app) cambia los ajustes; la base de datos también lo exige
+  $('.aj h1').insertAdjacentHTML('afterend','<div class="banner">Solo el jefe puede cambiar los ajustes. Los podés ver, pero no guardar.</div>');
+  $$('#vaj input,#vaj textarea,#vaj select,#vaj button').forEach(e=>e.disabled=true);
+ }
  v.oninput=()=>{ajSucio=true};
  $('#aj-add').onclick=()=>{leerPl();ajPl.push({id:'p'+Date.now(),nombre:'Nueva plantilla',dest:'pend',texto:'Buenos días, {cliente}. '});pintarPl();ajSucio=true};
  $('#aj-ok').onclick=guardarAjustes;
 }
 function pintarPl(){
- $('#aj-pl').innerHTML=ajPl.map((p,i)=>`<div class="pl" data-i="${i}"><div class="g2"><label>Nombre<input data-k="nombre" value="${esc(p.nombre)}"></label><label>Destinatarios sugeridos<select data-k="dest">${[['fecha','Retiros de la fecha'],['pend','Faltan retirar'],['trae','Traen papeles'],['nl','No tenían papeles'],['pres','Presentados']].map(([k,t])=>`<option value="${k}" ${p.dest===k?'selected':''}>${t}</option>`).join('')}</select></label></div><label>Texto<textarea data-k="texto" rows="3">${esc(p.texto)}</textarea></label><div><button class="btn" type="button" data-del="${i}">Quitar</button></div></div>`).join('');
+ $('#aj-pl').innerHTML=ajPl.map((p,i)=>`<div class="pl" data-i="${i}"><div class="g2"><label>Nombre<input data-k="nombre" value="${esc(p.nombre)}"></label><label>Destinatarios sugeridos<select data-k="dest">${[['fecha','Retiros de la fecha'],['pend','Faltan retirar'],['trae','Traen papeles'],['nl','No tenían papeles'],['inc','Entregaron incompleto'],['pres','Presentados']].map(([k,t])=>`<option value="${k}" ${p.dest===k?'selected':''}>${t}</option>`).join('')}</select></label></div><label>Texto<textarea data-k="texto" rows="3">${esc(p.texto)}</textarea></label><div><button class="btn" type="button" data-del="${i}">Quitar</button></div></div>`).join('');
  $$('#aj-pl [data-del]').forEach(b=>b.onclick=()=>{leerPl();ajPl.splice(+b.dataset.del,1);pintarPl();ajSucio=true});
 }
 function leerPl(){$$('#aj-pl .pl').forEach(d=>{const p=ajPl[+d.dataset.i];$$('[data-k]',d).forEach(f=>p[f.dataset.k]=f.value)})}
@@ -546,7 +622,8 @@ async function guardarAjustes(){
  leerPl();const lines=id=>$(id).value.split('\n').map(s=>s.trim()).filter(Boolean);
  const fer=lines('#aj-f'),malF=fer.filter(f=>!/^\d{4}-\d{2}-\d{2}$/.test(f));
  const msg=$('#aj-msg');if(malF.length)return msg.textContent='Fecha de feriado inválida: '+malF[0];
- const n={...cfg,estudio:$('#aj-e').value.trim(),direccion:$('#aj-d').value.trim(),horario:$('#aj-h').value.trim(),tramo:+$('#aj-tr').value||10,diasMin:Math.max(1,+$('#aj-m').value||2),diasRetiro:Math.max(1,+$('#aj-r').value||5),irpMes:+$('#aj-i').value,retiradores:lines('#aj-rt'),personas:lines('#aj-p'),feriados:fer,plantillas:ajPl.filter(p=>p.nombre&&p.texto)};
+ const n={...cfg,estudio:$('#aj-e').value.trim(),direccion:$('#aj-d').value.trim(),horario:$('#aj-h').value.trim(),tramo:+$('#aj-tr').value||10,diasMin:Math.max(1,+$('#aj-m').value||2),diasRetiro:Math.max(1,+$('#aj-r').value||5),irpMes:+$('#aj-i').value,jefes:lines('#aj-j'),auxiliares:lines('#aj-au'),retiradores:lines('#aj-rt'),documentos:lines('#aj-doc'),feriados:fer,plantillas:ajPl.filter(p=>p.nombre&&p.texto),v:2};
+ delete n.personas;
  if(!db)return msg.textContent='Sin conexión con la base de datos.';
  try{await db.doc('config/general').set(n);ajSucio=false;msg.textContent='Guardado.';toast('Ajustes guardados')}catch(e){msg.textContent='No se pudo guardar ('+(e?.code||'error')+').'}
 }
@@ -558,6 +635,9 @@ $('#main').addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a==='mes'){const k=+b.dataset.k;mes=k?addMes(mes,k):mesActual();subTram();refresh();return}
  if(a==='filtroR'){filtroR=b.dataset.v;refresh();return}
+ if(a==='filtroA'){filtroA=fA()===b.dataset.v?'':b.dataset.v;refresh();return}
+ if(a==='copiarT')return exportarTramites();
+ if(a==='copiarC')return exportarClientes();
  if(a==='nuevo')return formCliente();
  if(a==='importar')return formImport();
  if(a==='editar'){const c=clientes.find(x=>x.id===b.closest('[data-cid]').dataset.cid);return formCliente(c)}
@@ -565,6 +645,7 @@ $('#main').addEventListener('click',e=>{
  if(a==='recibido')cambiarEstado(it,'archivo',`${it.c.nombre}: papeles en archivo`);
  if(a==='noestaban'){const f=movHabiles(hoy(),1),antes={estado:it.estado,retiro:it.retiro};guardar(it,{estado:'nollegaron',retiro:f});toast(`${it.c.nombre}: reprogramado para el ${fmtL(f)}`,()=>{const n=buscarIt(it.id);if(n)guardar(n,antes)})}
  if(a==='avisar')abrirAviso(it);
+ if(a==='incompleto')marcarIncompleto(it);
  if(a==='detalle')detalle(it);
  if(a==='wa'){const p=b.dataset.p||'';setTimeout(()=>guardar(it,{avisado:fmt(hoy())+' · '+p}),400)}
  if(a==='copiar')copiar(b.closest('.dest').querySelector('.msg').textContent);
@@ -575,10 +656,10 @@ $('#main').addEventListener('change',e=>{
  if(!a)return;const it=itDe(el);if(!it)return;el.blur();
  if(a==='fecha'&&el.value)guardar(it,{retiro:el.value});
  if(a==='asignar')guardar(it,{retirador:el.value});
- if(a==='estado')cambiarEstado(it,el.value);
+ if(a==='estado'){if(el.value==='incompleto'){el.value=it.estado;marcarIncompleto(it)}else cambiarEstado(it,el.value)}
 });
 $('#main').addEventListener('input',e=>{if(e.target.id==='fq'||e.target.id==='cq')refresh()});
-addEventListener('claude:export',e=>e.detail.setRows('#vlist',IT.map(it=>({Cliente:it.c.nombre,RUC:it.c.ruc,'Obligación':it.o,'Período':perL(it),Vence:it.vence,'Papeles hasta':it.limite,Retiro:it.retiro,Retirador:it.retirador,Modalidad:it.c.modo==='trae'?'Trae':'Retiro',Estado:EN[it.estado],Avisado:it.avisado}))));
+addEventListener('claude:export',e=>e.detail.setRows('#vlist',IT.map(it=>({Cliente:it.c.nombre,RUC:it.c.ruc,'Obligación':it.o,'Período':perL(it),Vence:it.vence,'Papeles hasta':it.limite,Retiro:it.retiro,Retirador:it.retirador,Auxiliar:it.aux,Modalidad:it.c.modo==='trae'?'Trae':'Retiro',Estado:EN[it.estado],Faltan:faltaTxt(it),Avisado:it.avisado}))));
 
 /* ---------- datos ---------- */
 let unsubT=null;
@@ -592,16 +673,21 @@ async function conectar(){
  if(!db){clearTimeout(timer);L.f=1;setSt('Sin base de datos','mal');refresh();return}
  db.doc('config/general').onSnapshot(s=>{
   cfg=s.exists?{...structuredClone(DEF),...structuredClone(s.data())}:structuredClone(DEF);FER=new Set(cfg.feriados||[]);
+  // Ajustes guardados antes de esta versión: sumar la plantilla de papeles incompletos.
+  if(s.exists&&!(cfg.v>=2)&&!cfg.plantillas.some(p=>p.id==='incompleto'))cfg.plantillas.splice(cfg.plantillas.length-1,0,DEF.plantillas.find(p=>p.id==='incompleto'));
   if(!s.metadata.fromCache){L.f=1;chk()}pintarYo();if(view==='ajustes'&&!ajSucio)pintarAjustes();refresh()},err);
  db.collection('clientes').onSnapshot(s=>{
   clientes=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre)));
   if(!s.metadata.fromCache){L.c=1;chk();clearTimeout(timer)}refresh()},err);
  subTram();
+ // Jefe = dueño de la app o Editor en Claude. Las reglas de la base exigen lo mismo para los Ajustes.
+ try{const u=await window.claude.use('user');esJefe=!!(await u?.canEdit())}catch{esJefe=false}
+ if(view==='ajustes'&&!ajSucio)pintarAjustes();
 }
 
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({mes,filtroR}));
-const start=d=>{if(d?.mes)mes=d.mes;filtroR=d?.filtroR||'';pintarYo();go();conectar()};
+hot?.snapshot?.(()=>({mes,filtroR,filtroA}));
+const start=d=>{if(d?.mes)mes=d.mes;filtroR=d?.filtroR??null;filtroA=d?.filtroA??null;pintarYo();go();conectar()};
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script>
