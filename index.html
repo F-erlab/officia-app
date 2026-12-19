@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Officia · Gestión de papeles</title>
-<meta name="claude:search" content="App de gestión para un estudio contable: agenda de retiro de comprobantes según el calendario perpetuo de vencimientos por terminación de RUC, tablero de flujo de trabajo con estados (por recibir, no llegaron, en archivo, cargado en sistema, presentado) y avisos a clientes por WhatsApp con mensajes prearmados. Estilo sobrio en negro, bordó y blanco, pensado para celular y computadora. Parecido a un CRM o a un tablero kanban de trámites.">
+<meta name="claude:search" content="App de gestión para un estudio contable: agenda de retiro de comprobantes según el calendario perpetuo de vencimientos por terminación de RUC, tablero de flujo de trabajo con estados (por recibir, no llegaron, incompleto con lista de lo que falta, en archivo, cargado en sistema, presentado), vista por empleado (retirador y auxiliar), avisos a clientes por WhatsApp con mensajes prearmados, copia para Excel y permisos de jefe. Estilo sobrio en negro, bordó y blanco, pensado para celular y computadora. Parecido a un CRM o a un tablero kanban de trámites.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141113);--ink:light-dark(#151314,#f2eded);--mut:light-dark(#5f585a,#b8adb0);--line:light-dark(#e7e0e1,#352d30);--soft:light-dark(#f7f2f2,#1c1719);--card:light-dark(#ffffff,#1b1618);--br:light-dark(#8f0c1f,#e0566a);--brs:light-dark(#f7e4e7,#3b1a21);--ok:light-dark(#1b7444,#62c78e);--ojo:light-dark(#9a5b00,#f1b452);--mal:light-dark(#b3131f,#ff7078);--head:#141213}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141113);--ink:light-dark(#151314,#f2eded);--mut:light-dark(#5f585a,#b8adb0);--line:light-dark(#e7e0e1,#352d30);--soft:light-dark(#f7f2f2,#1c1719);--card:light-dark(#ffffff,#1b1618);--br:light-dark(#8f0c1f,#e0566a);--brs:light-dark(#f7e4e7,#3b1a21);--ok:light-dark(#1b7444,#62c78e);--ojo:light-dark(#9a5b00,#f1b452);--mal:light-dark(#b3131f,#ff7078);--pri:light-dark(#8f0c1f,#b0243a);--head:#141213}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
@@ -33,7 +33,7 @@ main{max-width:1240px;margin:auto;padding:0 16px 40px}
 @media(min-width:1272px){.band{margin:0 calc(620px - 50vw);padding-inline:calc(50vw - 604px)}}
 .mesnav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .mesnav h1{font-size:clamp(24px,5vw,44px);flex:1 1 0}
-@media(max-width:760px){.mesnav{flex-wrap:nowrap}.mesnav h1{order:-1}.st.ok{display:none}.hin{flex-wrap:nowrap}.hr{gap:6px}}
+@media(max-width:760px){.mesnav{flex-wrap:nowrap}.mesnav h1{order:-1}.st:not(.mal){display:none}.hin{flex-wrap:nowrap}.hr{gap:6px}}
 .mesnav h1 em{font-style:normal;color:var(--br)}
 .sub{color:var(--mut);margin:6px 0 14px}
 .strip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
@@ -49,7 +49,7 @@ main{max-width:1240px;margin:auto;padding:0 16px 40px}
 @media(max-width:760px){.strip{grid-template-columns:repeat(5,minmax(0,1fr))}.cell{padding:6px 6px 8px}.cell .d{font-size:17px}.cell .t,.cell .n{font-size:11px}.cell .cli{display:none}}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Manrope,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
 .btn:hover{border-color:var(--br)}
-.btn.pri{background:var(--br);border-color:var(--br);color:#fff}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
 .btn.wa{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
 .btn.ic{width:44px;padding:0;font-size:20px}
 .btn:disabled,.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
@@ -85,7 +85,8 @@ section.blk{margin-top:26px}
 .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--brs);color:var(--br)}
 .tag.nl{background:var(--mal);color:#fff}.tag.inc{background:#e0662a;color:#fff}
 tr.inact td{opacity:.55}
-.auxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:16px 0 4px}
+.auxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin:16px 0 4px}
+@media(max-width:600px){.auxs{grid-template-columns:repeat(2,minmax(0,1fr))}.aux .n{font-size:22px}}
 .aux{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);display:grid;gap:2px}
 .aux[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .aux:focus-visible{outline:3px solid var(--br)}
@@ -141,6 +142,7 @@ dialog::backdrop{background:#0008}
 #toast[hidden]{display:none}
 #toast button{background:none;border:1px solid currentColor;color:inherit;border-radius:8px;min-height:38px;padding:0 10px;font:700 14px Manrope,sans-serif;cursor:pointer}
 .banner{background:var(--brs);color:var(--ink);padding:12px 16px;border-radius:10px;margin-top:14px}
+.demo{background:#8f0c1f;color:#fff;text-align:center;font-size:14px;font-weight:600;padding:6px 12px}
 .muestra{font-size:13px;color:var(--mut);margin-top:6px}
 @media(max-width:760px){
  nav{position:fixed;bottom:0;left:0;right:0;background:var(--head);margin:0;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:6;border-top:1px solid #333}
@@ -206,10 +208,11 @@ let cfg=structuredClone(DEF), FER=new Set(cfg.feriados);
 let db=null, clientes=[], tram=new Map(), IT=[], ITn=[], L={c:0,t:0,f:0};
 let mes='', view='', filtroR=null, pend=false; // filtroR null = se toma de "Soy"
 let yo='';try{yo=localStorage.getItem('officia.yo')||''}catch{}
-let esJefe=false; // dueño o Editor de la app en Claude: puede borrar clientes y cambiar Ajustes
+let esJefe=false, demo=false; // dueño o Editor de la app en Claude: puede borrar clientes y cambiar Ajustes
 let filtroA=null; // filtro por auxiliar en Flujo (null = todavía no elegido: se toma de "Soy")
 const personas=()=>[...new Set([...(cfg.jefes||[]),...(cfg.auxiliares||[]),...(cfg.retiradores||[])])];
 const esRet=()=>(cfg.retiradores||[]).includes(yo), esAux=()=>(cfg.auxiliares||[]).includes(yo);
+const pl=(n,u,v)=>`${n} ${n===1?u:v||u+'s'}`;
 const lista=a=>{a=a.filter(Boolean);return a.length>1?a.slice(0,-1).join(', ')+' y '+a.at(-1):a[0]||''};
 const faltaTxt=it=>lista([...(it.faltan||[]),it.faltanOtro]);
 
@@ -272,8 +275,8 @@ function guardar(it,cambios,silencio){
  colas[it.id]=(colas[it.id]||Promise.resolve()).then(()=>db.doc('tramites/'+it.id).set(doc)).catch(e=>toast('No se pudo guardar: '+(e?.code||'error')));
 }
 function cambiarEstado(it,e,msg){
- const antes=it.estado;guardar(it,{estado:e});
- toast(msg||`${it.c.nombre}: ${EN[e]}`,()=>{const n=buscarIt(it.id);if(n)guardar(n,{estado:antes})});
+ const antes={estado:it.estado,faltan:it.faltan,faltanOtro:it.faltanOtro};guardar(it,{estado:e});
+ toast(msg||`${it.c.nombre}: ${EN[e]}`,()=>{const n=buscarIt(it.id);if(n)guardar(n,antes)});
 }
 
 /* ---------- toast / dialog ---------- */
@@ -287,7 +290,7 @@ dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-clos
 /* ---------- estado conexión ---------- */
 function setSt(t,c){const s=$('#st');s.textContent=t;s.className='st '+(c||'')}
 const listo=()=>L.c&&L.t&&L.f;
-function chk(){if(listo())setSt('Sincronizado','ok')}
+function chk(){if(listo())setSt(demo?'Demostración':'Sincronizado',demo?'':'ok')}
 function err(e){console.error(e);setSt('Error de datos','mal')}
 
 /* ---------- header ---------- */
@@ -321,7 +324,6 @@ function refresh(){
  pend=false;IT=items(mes);ITn=items(addMes(mes,1));
  if($('#band'))pintarBand();
  const v=$('#vlist');if(!v)return;
- if(!db&&!L.c&&view!=='ajustes'){}
  if(view==='agenda')v.innerHTML=vAgenda();
  if(view==='flujo')v.innerHTML=vFlujo();
  if(view==='avisos')v.innerHTML=vAvisos();
@@ -384,13 +386,13 @@ function vAgenda(){
  const nombresR=[...new Set([...(cfg.retiradores||[]),...base.map(it=>it.retirador).filter(Boolean)])];
  const chips=[['','Todos'],...nombresR.map(r=>[r,r]),['_','Sin asignar']].map(([v,t])=>`<button class="chip" data-act="filtroR" data-v="${esc(v)}" aria-pressed="${v===R}">${esc(t)}</button>`).join('');
  const ant=addMes(mes,-1),viejos=[...tram.values()].filter(d=>d.vmes===ant&&d.estado!=='presentado').length;
- const avisos=(yo?'':`<div class="banner">Elegí arriba quién sos (<b>Soy…</b>), así queda registrado quién hace cada cambio.</div>`)
+ const avisos=(yo?'':`<div class="banner">Elegí tu nombre arriba (donde dice <b>Elegí…</b>): así la agenda se abre con lo tuyo y queda registrado quién hace cada cambio.</div>`)
   +(viejos?`<div class="banner"><b>${viejos}</b> trámite${viejos>1?'s':''} de ${esc(mesL(ant))} todavía sin presentar. <button class="btn" data-act="mes" data-k="-1">Ver ${esc(mesL(ant))}</button></div>`:'');
- return `${avisos}<div class="kpis"><div class="kpi br"><b>${deHoy.length}</b><span>retiros para hoy${R?' ('+esc(R==='_'?'sin asignar':R)+')':''}</span></div><div class="kpi ${atr?'mal':''}"><b>${atr}</b><span>con papeles atrasados</span></div><div class="kpi ${nl?'mal':''}"><b>${nl}</b><span>no llegaron o incompletos</span></div><div class="kpi"><b>${pr}<small style="font-size:18px"> / ${IT.length}</small></b><span>presentados</span></div></div>
+ return `${avisos}<div class="kpis"><div class="kpi br"><b>${deHoy.length}</b><span>${deHoy.length===1?'retiro':'retiros'} para hoy${R?' ('+esc(R==='_'?'sin asignar':R)+')':''}</span></div><div class="kpi ${atr?'mal':''}"><b>${atr}</b><span>con papeles atrasados</span></div><div class="kpi ${nl?'mal':''}"><b>${nl}</b><span>no llegaron o incompletos</span></div><div class="kpi"><b>${pr}<small style="font-size:18px"> / ${IT.length}</small></b><span>presentados</span></div></div>
  <div class="chips" role="group" aria-label="Filtrar por retirador">${chips}</div>
- <section class="blk"><div class="bh"><h2>Recorrido de hoy</h2><span class="n">${esc(fmtL(h))} · ${deHoy.length} paradas, por zona</span><div class="r">${rutas(deHoy)}</div></div>
+ <section class="blk"><div class="bh"><h2>Recorrido de hoy</h2><span class="n">${esc(fmtL(h))} · ${pl(deHoy.length,'parada')}, por zona</span><div class="r">${rutas(deHoy)}</div></div>
  ${deHoy.map(it=>fila(it)).join('')||'<div class="vacio">No hay retiros pendientes para hoy.</div>'}</section>
- <section class="blk"><div class="bh"><h2>Próximos retiros</h2><span class="n">${prox.length} en las próximas 3 semanas</span></div>${grp||'<div class="vacio">Nada programado más adelante este mes.</div>'}</section>
+ <section class="blk"><div class="bh"><h2>Próximos retiros</h2><span class="n">${prox.length} en las próximas 3 semanas</span></div>${grp||'<div class="vacio">Nada programado en las próximas 3 semanas.</div>'}</section>
  <section class="blk"><div class="bh"><h2>Traen al estudio</h2><span class="n">${trae.length} sin recibir</span></div>${trae.map(it=>fila(it,'trae')).join('')||'<div class="vacio">Todos los que traen sus papeles ya los entregaron.</div>'}</section>`;
 }
 
@@ -401,7 +403,7 @@ function vFlujo(){
  const A=fA();
  // Resumen por auxiliar: "por cargar" = papeles en archivo esperando que los carguen.
  const auxN=[...new Set([...(cfg.auxiliares||[]),...IT.map(i=>i.aux).filter(Boolean)])];
- const resumen=(nom,its)=>`<b>${esc(nom)}</b><span class="n">${its.filter(i=>i.estado==='archivo').length}</span><span>por cargar · ${its.filter(i=>i.estado==='incompleto').length} incompletos · ${its.filter(i=>i.estado==='presentado').length}/${its.length} presentados</span>`;
+ const resumen=(nom,its)=>`<b>${esc(nom)}</b><span class="n">${its.filter(i=>i.estado==='archivo').length}</span><span>por cargar · ${pl(its.filter(i=>i.estado==='incompleto').length,'incompleto')} · ${its.filter(i=>i.estado==='presentado').length}/${its.length} presentados</span>`;
  const tiles=[...auxN.map(a=>[a,IT.filter(i=>i.aux===a)]),['_',IT.filter(i=>!i.aux)]].filter(([a,its])=>a!=='_'||its.length)
   .map(([a,its])=>`<button class="aux" data-act="filtroA" data-v="${esc(a)}" aria-pressed="${A===a}">${resumen(a==='_'?'Sin auxiliar':a,its)}</button>`).join('');
  const L2=IT.filter(it=>(!q||(it.c.nombre+' '+it.c.ruc).toLowerCase().includes(q))&&(ft===''||it.t===+ft)&&(!fo||it.o===fo)&&(!A||(A==='_'?!it.aux:it.aux===A)));
@@ -453,8 +455,8 @@ function marcarIncompleto(it){
 function avisosForm(){
  return `<div class="avg"><form id="avf"><h2 style="font-size:24px">Mensaje</h2>
  <label>Plantilla<select id="ap"></select></label>
- <label>Enviar a<select id="ad"><option value="fecha">Retiros para la fecha (incluye atrasados)</option><option value="pend">Todos los que faltan retirar</option><option value="trae">Los que traen papeles y aún no trajeron</option><option value="nl">Los que no tenían los papeles</option><option value="inc">Los que entregaron incompleto</option><option value="pres">Presentados este mes</option></select></label>
- <div class="g2"><label>Fecha<input type="date" id="af"></label><label>Horario<input id="ah"></label></div>
+ <label>Enviar a<select id="ad"><option value="fecha">Retiros hasta la fecha elegida</option><option value="pend">Todos los que faltan retirar</option><option value="trae">Los que traen papeles y aún no trajeron</option><option value="nl">Los que no tenían los papeles</option><option value="inc">Los que entregaron incompleto</option><option value="pres">Presentados este mes</option></select></label>
+ <label>Fecha del retiro<input type="date" id="af"></label><label>Horario<input id="ah"></label>
  <label>Texto<textarea id="at" rows="8"></textarea></label>
  <p class="ph">Se completan solos: <code>{cliente}</code> <code>{fecha}</code> <code>{horario}</code> <code>{obligacion}</code> <code>{periodo}</code> <code>{vence}</code> <code>{limite}</code> <code>{faltan}</code> <code>{estudio}</code></p>
  </form><div><div class="bh"><h2>Destinatarios</h2><span class="n" id="adn"></span></div><div id="vlist"></div></div></div>`;
@@ -479,7 +481,7 @@ function destinatarios(){
 function vAvisos(){
  const s=sinDatos();if(s){$('#adn')&&($('#adn').textContent='');return s}
  const L2=destinatarios().sort(byZona),txt=$('#at')?.value||'',x={fecha:$('#af')?.value,horario:$('#ah')?.value},pn=$('#ap')?.selectedOptions[0]?.textContent||'';
- $('#adn').textContent=`${L2.length} clientes · ${L2.filter(i=>i.avisado).length} ya avisados`;
+ $('#adn').textContent=`${pl(L2.length,'cliente')} · ${L2.filter(i=>i.avisado).length} ya avisado${L2.filter(i=>i.avisado).length===1?'':'s'}`;
  return L2.map(it=>{const m=mensaje(txt,it,x),n=normTel(it.c.tel);
   return `<div class="dest" data-id="${esc(it.id)}"><div class="fn"><b>${esc(it.c.nombre)}</b><span class="tag">${esc(it.o)} · ${esc(perL(it))}</span>${it.avisado?`<span class="tag av">Avisado ${esc(it.avisado)}</span>`:''}</div><div class="meta">${n?'+'+esc(n):'<span class="err">Falta el teléfono</span>'}</div><div class="msg">${esc(m)}</div>
   <div class="acts">${n?`<a class="btn wa" target="_blank" rel="noopener" data-act="wa" data-p="${esc(pn)}" href="${esc(wa(n,m))}">Enviar por WhatsApp</a>`:''}<button class="btn" data-act="copiar">Copiar texto</button></div></div>`}).join('')||'<div class="vacio">No hay clientes para este grupo.</div>';
@@ -508,7 +510,7 @@ const tsv=filas=>filas.map(f=>f.map(v=>String(v??'').replace(/[\t\r\n]+/g,' ')).
 const COLS_C=['Nombre','RUC','Teléfono','Dirección','Ciudad','Zona','Modalidad','Obligaciones','Retirador','Auxiliar'];
 const filaC=c=>[c.nombre,c.ruc,c.tel,c.dir,c.ciudad,c.zona,c.modo==='trae'?'trae':'retiro',(c.obl||['IVA']).join(', '),c.retirador,c.auxiliar];
 async function exportar(titulo,texto,n){
- try{await navigator.clipboard.writeText(texto);toast(`${n} filas copiadas: abrí Excel y pegá (Ctrl+V)`)}
+ try{await navigator.clipboard.writeText(texto);toast(`${pl(n,'fila')} copiada${n===1?'':'s'}: abrí Excel y pegá (Ctrl+V)`)}
  catch{dlgOpen(`<h2>${esc(titulo)}</h2><p class="meta">Seleccioná todo el texto (Ctrl+A), copialo (Ctrl+C) y pegalo en Excel.</p><textarea id="exT" rows="12" readonly></textarea><div class="acts"><button class="btn" data-close>Cerrar</button></div>`);$('#exT').value=texto;$('#exT').select()}
 }
 function exportarClientes(){exportar('Clientes',tsv([[...COLS_C,'Activo','Notas'],...clientes.map(c=>[...filaC(c),c.activo===false?'no':'sí',c.notas])]),clientes.length)}
@@ -574,7 +576,7 @@ function formImport(){
  <p class="meta" id="imv"></p><p class="err" id="ime"></p>
  <div class="acts"><button class="btn pri" id="imok" disabled>Importar</button><button class="btn" data-close>Cerrar</button></div>`);
  let rs=[];
- $('#imt').oninput=()=>{rs=parseImport($('#imt').value);const mal=rs.filter(r=>term(r.ruc)==null).length,ex=rs.filter(r=>clientes.some(c=>term(c.ruc)!=null&&c.ruc.split('-')[0].replace(/\D/g,'')===r.ruc.split('-')[0].replace(/\D/g,''))).length;
+ $('#imt').oninput=()=>{rs=parseImport($('#imt').value);const mal=rs.filter(r=>term(r.ruc)==null).length,ex=rs.filter(r=>clientes.some(c=>term(c.ruc)!=null&&String(c.ruc).split('-')[0].replace(/\D/g,'')===r.ruc.split('-')[0].replace(/\D/g,''))).length;
   $('#imv').textContent=rs.length?`${rs.length} filas leídas · ${rs.length-ex-mal} nuevas · ${ex} se actualizan${mal?` · ${mal} con RUC inválido (se saltean)`:''}. Primera: ${rs[0].nombre}, RUC ${rs[0].ruc}, ${rs[0].modo==='trae'?'trae':'se retira'}. En los clientes que ya existen, las celdas vacías no borran lo que tenían.`:'';
   $('#imok').disabled=!rs.length};
  $('#imok').onclick=async()=>{
@@ -586,7 +588,7 @@ function formImport(){
    const nuevo={nombre:r.nombre,ruc:r.ruc,tel:'',dir:'',ciudad:'Luque',zona:'',modo:'retiro',obl:['IVA'],retirador:'',auxiliar:'',maps:'',notas:'',activo:true,...lleno};
    try{await (ex?db.doc('clientes/'+ex.id).set((({id,...x})=>({...x,...lleno}))(ex)):db.collection('clientes').doc().set(nuevo));ok++}catch(e){$('#ime').textContent='Error en '+r.nombre+': '+(e?.code||'error')}
    await sleep(120)}
-  b.textContent=`Listo: ${ok} importados`;toast(`${ok} clientes importados`);
+  b.textContent=`Listo: ${ok} importados`;toast(`${pl(ok,'cliente')} importado${ok===1?'':'s'}`);
  };
 }
 
@@ -603,15 +605,28 @@ function pintarAjustes(){
  <fieldset><legend>Papeles que se piden</legend><label>Uno por línea: son las opciones al marcar "Incompleto"<textarea id="aj-doc" rows="4">${esc((cfg.documentos||[]).join('\n'))}</textarea></label></fieldset>
  <fieldset><legend>Feriados</legend><label>Una fecha por línea (AAAA-MM-DD)<textarea id="aj-f" rows="5">${esc((cfg.feriados||[]).join('\n'))}</textarea></label><p class="meta">Cargados los feriados nacionales de 2026 y 2027. Si el Gobierno traslada alguno (pasa seguido con el 1 de marzo, 12 de junio y 29 de septiembre), corregí la fecha acá.</p></fieldset>
  <fieldset><legend>Plantillas de WhatsApp</legend><p class="ph">Se completan solos: <code>{cliente}</code> <code>{fecha}</code> <code>{horario}</code> <code>{obligacion}</code> <code>{periodo}</code> <code>{vence}</code> <code>{limite}</code> <code>{faltan}</code> <code>{estudio}</code></p><div id="aj-pl" style="display:grid;gap:10px"></div><button class="btn" type="button" id="aj-add">Agregar plantilla</button></fieldset>
- <div class="acts"><button class="btn pri" id="aj-ok">Guardar ajustes</button><span class="meta" id="aj-msg"></span></div></div>`;
+ <div class="acts"><button class="btn pri" id="aj-ok">Guardar ajustes</button><span class="meta" id="aj-msg"></span></div>
+ ${clientes.some(esEjemplo)?`<fieldset><legend>Datos de ejemplo</legend><p class="meta">Hay ${clientes.filter(esEjemplo).length} clientes de ejemplo (los que dicen "(ejemplo)" en el nombre). Cuando carguen los clientes reales, borralos acá junto con sus trámites.</p><div><button class="btn" type="button" id="aj-ej">Borrar datos de ejemplo</button></div></fieldset>`:''}</div>`;
  pintarPl();
  if(!esJefe){ // solo el jefe (dueño o Editor de la app) cambia los ajustes; la base de datos también lo exige
-  $('.aj h1').insertAdjacentHTML('afterend','<div class="banner">Solo el jefe puede cambiar los ajustes. Los podés ver, pero no guardar.</div>');
+  $('.aj h1').insertAdjacentHTML('afterend','<div class="banner">Solo el jefe (dueño de la app o Editor en Claude) puede cambiar los ajustes. Los podés ver, pero no guardar.</div>');
   $$('#vaj input,#vaj textarea,#vaj select,#vaj button').forEach(e=>e.disabled=true);
  }
  v.oninput=()=>{ajSucio=true};
  $('#aj-add').onclick=()=>{leerPl();ajPl.push({id:'p'+Date.now(),nombre:'Nueva plantilla',dest:'pend',texto:'Buenos días, {cliente}. '});pintarPl();ajSucio=true};
  $('#aj-ok').onclick=guardarAjustes;
+ if($('#aj-ej'))$('#aj-ej').onclick=borrarEjemplos;
+}
+const esEjemplo=c=>/\(ejemplo\)/i.test(c.nombre||'');
+async function borrarEjemplos(e){
+ const b=e.currentTarget,ej=clientes.filter(esEjemplo);
+ if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent=`¿Borrar ${ej.length} clientes de ejemplo? Tocá de nuevo`;return}
+ b.disabled=true;let n=0;
+ try{for(const c of ej){
+  const ts=await new Promise((ok,mal)=>{const u=db.collection('tramites').where('cid','==',c.id).onSnapshot(s=>{if(s.metadata.fromCache)return;setTimeout(()=>u(),0);ok(s.docs.map(d=>d.id))},mal)});
+  for(const id of ts){await db.doc('tramites/'+id).delete();await sleep(80)}
+  await db.doc('clientes/'+c.id).delete();n++;b.textContent=`Borrando… ${n} de ${ej.length}`;await sleep(80)}
+  toast('Datos de ejemplo borrados')}catch(er){b.textContent='No se pudo borrar todo ('+(er?.code||'error')+')';b.disabled=false}
 }
 function pintarPl(){
  $('#aj-pl').innerHTML=ajPl.map((p,i)=>`<div class="pl" data-i="${i}"><div class="g2"><label>Nombre<input data-k="nombre" value="${esc(p.nombre)}"></label><label>Destinatarios sugeridos<select data-k="dest">${[['fecha','Retiros de la fecha'],['pend','Faltan retirar'],['trae','Traen papeles'],['nl','No tenían papeles'],['inc','Entregaron incompleto'],['pres','Presentados']].map(([k,t])=>`<option value="${k}" ${p.dest===k?'selected':''}>${t}</option>`).join('')}</select></label></div><label>Texto<textarea data-k="texto" rows="3">${esc(p.texto)}</textarea></label><div><button class="btn" type="button" data-del="${i}">Quitar</button></div></div>`).join('');
@@ -643,7 +658,7 @@ $('#main').addEventListener('click',e=>{
  if(a==='editar'){const c=clientes.find(x=>x.id===b.closest('[data-cid]').dataset.cid);return formCliente(c)}
  const it=itDe(b);if(!it)return;
  if(a==='recibido')cambiarEstado(it,'archivo',`${it.c.nombre}: papeles en archivo`);
- if(a==='noestaban'){const f=movHabiles(hoy(),1),antes={estado:it.estado,retiro:it.retiro};guardar(it,{estado:'nollegaron',retiro:f});toast(`${it.c.nombre}: reprogramado para el ${fmtL(f)}`,()=>{const n=buscarIt(it.id);if(n)guardar(n,antes)})}
+ if(a==='noestaban'){const f=movHabiles(hoy(),1),antes={estado:it.estado,retiro:it.retiro,faltan:it.faltan,faltanOtro:it.faltanOtro};guardar(it,{estado:'nollegaron',retiro:f});toast(`${it.c.nombre}: reprogramado para el ${fmtL(f)}`,()=>{const n=buscarIt(it.id);if(n)guardar(n,antes)})}
  if(a==='avisar')abrirAviso(it);
  if(a==='incompleto')marcarIncompleto(it);
  if(a==='detalle')detalle(it);
@@ -667,10 +682,27 @@ function subTram(){
  if(!db)return;unsubT?.();tram=new Map();L.t=0;setSt('Cargando…','');
  unsubT=db.collection('tramites').where('vmes','in',[addMes(mes,-1),mes,addMes(mes,1)]).onSnapshot(s=>{tram=new Map(s.docs.map(d=>[d.id,d.data()]));if(!s.metadata.fromCache){L.t=1;chk()}refresh()},err);
 }
+/* Modo demostración: fuera de Claude (por ejemplo en GitHub Pages) la app funciona con datos
+   de ejemplo en memoria, para poder probarla. Nada se guarda al cerrar la página. */
+function baseDemo(){
+ const S=new Map(),subs=new Set(),avisar=()=>setTimeout(()=>subs.forEach(f=>f()),0),cp=o=>o&&JSON.parse(JSON.stringify(o));
+ const snap=p=>({id:p.split('/').pop(),exists:S.has(p),data:()=>cp(S.get(p)),metadata:{fromCache:false}});
+ const ref=p=>({id:p.split('/').pop(),async set(d){S.set(p,cp(d));avisar()},async delete(){S.delete(p);avisar()},
+  onSnapshot(cb){const f=()=>cb(snap(p));subs.add(f);setTimeout(f,0);return()=>subs.delete(f)}});
+ const col=(c,w=[])=>({where:(k,o,v)=>col(c,[...w,[k,o,v]]),doc:id=>ref(c+'/'+(id||Math.random().toString(36).slice(2,10))),
+  onSnapshot(cb){const f=()=>{const docs=[...S.keys()].filter(k=>k.startsWith(c+'/')&&w.every(([x,o,v])=>o==='in'?v.includes(S.get(k)[x]):S.get(k)[x]===v)).map(snap);cb({docs,metadata:{fromCache:false}})};subs.add(f);setTimeout(f,0);return()=>subs.delete(f)}});
+ const C=[['Ferretería San Blas','80045128-3','retiro',['IVA'],'Retirador 1','Auxiliar 1','Centro','Av. Gral. Elizardo Aquino 1200'],['María Benítez','3456789-1','retiro',['IVA','IRP'],'Retirador 2','Auxiliar 2','Mora Cué','Calle Sportivo Luqueño 345'],['Distribuidora Yvaga','80098761-0','retiro',['IVA'],'Retirador 1','Auxiliar 1','Itapuamí','Ruta Luque–San Bernardino km 3'],['Carlos Giménez','2234569-8','trae',['IVA','IRP'],'','Auxiliar 2','',''],['Panadería La Luqueña','80071237-9','retiro',['IVA'],'Retirador 2','Auxiliar 1','Centro','Calle Teniente Herrero 89'],['Estudio de Arquitectura Ñu','80112234-1','trae',['IVA'],'','Auxiliar 2','',''],['Autoservice Don Lucas','80033452-5','retiro',['IVA'],'Retirador 1','Auxiliar 1','Centro','Calle Mcal. Estigarribia 560'],['Rosa Acosta','4123456-2','retiro',['IVA'],'Retirador 2','Auxiliar 2','Mora Cué','Calle Yegros 77'],['Taller Mecánico Ybyrá','80054321-4','retiro',['IVA'],'Retirador 1','Auxiliar 1','Itapuamí','Ruta Luque–San Bernardino km 5'],['Librería Capiatá','80076543-0','trae',['IVA'],'','Auxiliar 2','',''],['Farmacia Santa Rosa','80087654-6','retiro',['IVA'],'Retirador 2','Auxiliar 1','Centro','Av. Cnel. Martínez 210'],['Juan Ortiz','3987654-7','retiro',['IVA','IRP'],'Retirador 1','Auxiliar 2','Laurelty','Calle 14 de Mayo 1500']];
+ C.forEach(([nombre,ruc,modo,obl,retirador,auxiliar,zona,dir],i)=>S.set('clientes/d'+i,{nombre,ruc,tel:'0981 '+pad(i)+'0 000',dir,ciudad:'Luque',zona,modo,obl,retirador,auxiliar,maps:'',notas:'',activo:true}));
+ const m=mesActual(),per=addMes(m,-1),t=Date.now();
+ const E={2:['archivo'],5:['cargado'],6:['presentado'],9:['presentado'],8:['nollegaron'],10:['cargado'],0:['archivo'],7:['incompleto',['Facturas de compra'],'extracto bancario de '+MESES[+per.slice(5)-1]]};
+ for(const i in E){const[estado,faltan=[],faltanOtro='']=E[i];S.set(`tramites/d${i}_IVA_${per}`,{cid:'d'+i,obl:'IVA',periodo:per,vmes:m,estado,faltan,faltanOtro,avisado:estado==='nollegaron'?fmt(hoy())+' · Faltan papeles':'',hist:[{e:estado,por:'Auxiliar 1',t:t-36e5}]})}
+ return{doc:ref,collection:c=>col(c)};
+}
 async function conectar(){
  const timer=setTimeout(()=>{if(!listo())setSt('Sin conexión todavía','mal')},10000);
  try{db=await window.claude?.use?.('db')}catch{db=null}
- if(!db){clearTimeout(timer);L.f=1;setSt('Sin base de datos','mal');refresh();return}
+ if(!db){clearTimeout(timer);db=baseDemo();demo=true;esJefe=true;
+  document.querySelector('main').insertAdjacentHTML('beforebegin','<div class="demo">Modo demostración · datos de ejemplo · los cambios no se guardan al cerrar</div>')}
  db.doc('config/general').onSnapshot(s=>{
   cfg=s.exists?{...structuredClone(DEF),...structuredClone(s.data())}:structuredClone(DEF);FER=new Set(cfg.feriados||[]);
   // Ajustes guardados antes de esta versión: sumar la plantilla de papeles incompletos.
@@ -678,8 +710,10 @@ async function conectar(){
   if(!s.metadata.fromCache){L.f=1;chk()}pintarYo();if(view==='ajustes'&&!ajSucio)pintarAjustes();refresh()},err);
  db.collection('clientes').onSnapshot(s=>{
   clientes=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre)));
-  if(!s.metadata.fromCache){L.c=1;chk();clearTimeout(timer)}refresh()},err);
+  if(!s.metadata.fromCache){L.c=1;chk();clearTimeout(timer)}refresh();
+  if(view==='ajustes'&&!ajSucio&&!$('#aj-ej')?.disabled)pintarAjustes()},err);
  subTram();
+ if(demo)return;
  // Jefe = dueño de la app o Editor en Claude. Las reglas de la base exigen lo mismo para los Ajustes.
  try{const u=await window.claude.use('user');esJefe=!!(await u?.canEdit())}catch{esJefe=false}
  if(view==='ajustes'&&!ajSucio)pintarAjustes();
